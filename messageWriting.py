@@ -39,7 +39,7 @@ class Message:
             chat_history = f"[{self.user}]: {msg}"
         
         with open(chat_file, "w") as file:
-            shiftList = [randint(1,25) for _ in range(5)]
+            shiftList = [randint(1,25) for _ in range(5)] #change value of k here
             updated_chat = self.cipher.RCC_encrypt(chat_history, shiftList)
             file.write(updated_chat)
             
