@@ -1,5 +1,5 @@
 import os
-from Decrypt import Rotating_CC
+from kRCC import Rotating_CC
 from random import randint
     
 class Message:
@@ -39,17 +39,29 @@ class Message:
             chat_history = f"[{self.user}]: {msg}"
         
         with open(chat_file, "w") as file:
-            updated_chat = self.cipher.RCC_encrypt(chat_history, randint(1, 25))
+            shiftList = [randint(1,25) for _ in range(5)]
+            updated_chat = self.cipher.RCC_encrypt(chat_history, shiftList)
             file.write(updated_chat)
             
             
             
-    def read_msg(self, chat_file):
+    def read_msg(self, chat_file): #add a pulling of the cipher names)
         if os.path.exists(chat_file):
             with open(chat_file, "r") as file:
                 encrypted = file.read()
-                decrypted = self.cipher.RCC_decrypt(encrypted)
+                decrypted = self.cipher.decrypt(encrypted, self.user, self.get_AKA(chat_file))
                 return decrypted
         else:
             print("No chat history found.")
             return ''
+
+    def get_AKA(self, chat_file): #edit to get both AKAs so we can compare in case the user isn't the first message?
+        if os.path.exists(chat_file):
+            with open(chat_file, "r") as file:
+                encrypted = file.read()
+        else:
+            return None
+        start = encrypted.index("[") +1
+        end = encrypted.index("]")
+        AKA = encrypted[start:end]
+        return AKA
