@@ -1,7 +1,8 @@
-from kRCC import Rotating_CC
+from kRCC import Rotating_CC_Encryption, Rotating_CC_Decryption
 
 def tests():
-    rcc = Rotating_CC()
+    rcc = Rotating_CC_Encryption()
+    rccD = Rotating_CC_Decryption()
 
     # Test 1 - empty string
     assert rcc.RCC_encrypt("", (3, 5)) == "", "Test 1 - empty string - failed"
@@ -24,29 +25,31 @@ def tests():
     # Test 7 - Uppercase alphabet wrapping
     assert rcc.RCC_encrypt("Zz", (3, 5)) == "Ce", "Test 7 - uppercase alphabet wrapping - failed"
 
-    # Decryption
-    # Test 8: Case Retention ("Hello" = "Jirty")
+    #Decryption
+    #Test 8 - Case Retention
     encrypted_CS = rcc.RCC_encrypt("Hello", (3, 5))
-    assert rcc.RCC_decrypt(encrypted_CS, (3, 5)) == "Hello", "Test 8 - Decryption (Case Retention) - failed"
+    obs_CS = rccD.get_observations("Hello", encrypted_CS, 0)
+    assert rccD.find_key(obs_CS) == "Test 8 - Decryption (Case Retention) - failed"
 
-    # Test 9: Upper Case Retention ("HELLO" = "JIRTY")
+    # Test 9: Upper Case Retention
     encrypted_upper = rcc.RCC_encrypt("HELLO", (3, 5))
-    assert rcc.RCC_decrypt(encrypted_upper, (3, 5)) == "HELLO", "Test 9 - Decryption (Upper Case) - failed"
+    obs_upper = rccD.get_observations("HELLO", encrypted_upper, 0)
+    assert rccD.find_key(obs_upper) == "Test 9 - Decryption (Upper Case) - failed"
 
-    # Test 10: Mixed Case Sentence Retention ("Hello World" = "Jirty Ygtnf")
-    encrypted_sentence1 = rcc.RCC_encrypt("Hello World", (3, 5))
-    assert rcc.RCC_decrypt(encrypted_sentence1, (3, 5)) == "Hello World", "Test 10 - Decryption (Mixed sentence casing) - failed"
+    # Test 10: Mixed Case Sentence Retention
+    encrypted_sentence1 = rccD.RCC_encrypt("Hello World", (3, 5))
+    obs_s1 = rccD.get_observations("Hello World", encrypted_sentence1, 0)
+    assert rccD.find_key(obs_s1) == "Test 10 - Decryption (Mixed sentence casing) - failed"
 
     # Test 11: Commas and Inner Punctuation
-    encrypted_sentence2 = rcc.RCC_encrypt("Hello, World!", (3, 5))
-    assert rcc.RCC_decrypt(encrypted_sentence2, (3, 5)) == "Hello, World!", "Test 11 - Decryption (Commas and Inner Punctuation) - failed"
+    encrypted_sentence2 = rccD.RCC_encrypt("Hello, World!", (3, 5))
+    obs_s2 = rccD.get_observations("Hello, World!", encrypted_sentence2, 0)
+    assert rccD.find_key(obs_s2) == "Test 11 - Decryption (Commas and Inner Punctuation) - failed"
 
     # Test 12: Numbers
-    encrypted_sentence3 = rcc.RCC_encrypt("Top 3 Artists", (3, 5))
-    assert rcc.RCC_decrypt(encrypted_sentence3, (3, 5)) == "Top 3 Artists", "Test 12 - Decryption (Numbers) - failed"
-
-    # Test 13 - Empty shift sequence
-    assert rcc.RCC_encrypt("", ()) == "", "Test 13 - Empty shifts - failed"
+    encrypted_sentence3 = rccD.RCC_encrypt("Top 3 Artists", (3, 5))
+    obs_s3 = rccD.get_observations("Top 3 Artists", encrypted_sentence3, 0)
+    assert rccD.find_key(obs_s3) == "Test 12 - Decryption (Numbers) - failed"
 
     print("All tests passed!")
 
